@@ -1,0 +1,35 @@
+.env.local
+.env.*.local
+/.env
+
+# Backend and frontend are maintained as independent Git repositories.
+/backend/
+/frontend/
+
+# Backend
+backend/vendor/
+backend/var/
+backend/config/jwt/private.pem
+backend/config/jwt/public.pem
+
+# Frontend
+frontend/node_modules/
+frontend/.pnpm-store/
+frontend/dist/
+
+# Docker
+compose.override.yml
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# Local browser automation logs and snapshots
+/.playwright-mcp/
+
+# OS
+.DS_Store
+Thumbs.db
