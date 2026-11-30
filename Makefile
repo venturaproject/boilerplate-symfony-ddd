@@ -4,7 +4,7 @@
         install jwt-keys \
         tsc fmt fmt-check clean-volumes logs-worker \
         db-dump db-test-from-main \
-        cs-fix cs-check phpstan \
+        cs-fix cs-check phpstan deptrac \
         help
 
 DC      = docker compose -f compose.dev.yml
@@ -110,6 +110,9 @@ cs-check: ## Check code style without modifying files (for CI)
 
 phpstan: ## Static analysis with PHPStan (level 10)
 	$(DC) exec backend vendor/bin/phpstan analyse --memory-limit=512M
+
+deptrac: ## Check Domain/Application/Infrastructure dependency boundaries
+	$(DC) exec backend vendor/bin/deptrac analyse --config-file=deptrac.yaml --no-progress --report-uncovered
 
 test: ## Run the full backend suite in an isolated Docker environment
 	@$(TEST_DC) up --build --abort-on-container-exit --exit-code-from test; status=$$?; $(TEST_DC) down --volumes --remove-orphans; exit $$status

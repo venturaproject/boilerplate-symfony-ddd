@@ -46,6 +46,7 @@ make test            # isolated backend suite (Docker + ephemeral PostgreSQL)
 make test-unit       # backend unit tests (no Docker or PostgreSQL required)
 make test-frontend   # frontend Vitest suite
 make phpstan         # static analysis (level 10)
+make deptrac         # architecture dependency boundaries
 make cs-check         # PHP-CS-Fixer, dry-run
 make tsc              # frontend type check
 make console CMD="debug:router"   # any Symfony console command

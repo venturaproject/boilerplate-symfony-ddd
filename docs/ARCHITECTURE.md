@@ -50,9 +50,8 @@ Doctrine type these entities keep, and only for the `Collection` interface, neve
 
 `Application` imports Domain types and application-owned ports, never concrete
 Infrastructure classes. `Infrastructure` is the only layer that knows Doctrine, Lexik
-JWT, or other third-party libraries. **Current migration seam:** command/query handlers
-are still registered using Symfony Messenger attributes. This is a technical annotation,
-not business logic; it is scheduled to move to Infrastructure configuration to make
+JWT, or other third-party libraries. Command/query handlers are plain PHP classes;
+their Messenger tags and bus assignment live in `config/services.php`, keeping
 Application framework-free.
 
 Application Command DTOs' input-shape validation (`NotBlank`, `Email`, `Length`, ...) is
@@ -78,8 +77,7 @@ until that need is real.
 Every write goes through a **Command** dispatched on `command.bus`; every read through a
 **Query** on `query.bus`. Symfony Messenger is an Infrastructure adapter behind
 `Application/Shared/Bus/{Command,Query}BusInterface`; handler registration belongs to
-Infrastructure service configuration in the target architecture. The current attributes
-are the explicit migration seam described above.
+Infrastructure service configuration.
 
 ```php
 // Application/Auth/Command/CreateUserCommand.php — plain data

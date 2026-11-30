@@ -16,8 +16,14 @@ La configuración de [Deptrac](../backend/deptrac.yaml) protege esta dirección.
 
 ```bash
 docker compose -f compose.dev.yml exec -T backend \
-  vendor/bin/deptrac analyse --config-file=deptrac.yaml --no-progress
+  vendor/bin/deptrac analyse --config-file=deptrac.yaml --no-progress --report-uncovered
 ```
+
+Deptrac clasifica `Domain`, `Application`, `Infrastructure`, las colecciones
+Doctrine que siguen siendo una excepción explícita del dominio y los adaptadores
+de framework/terceros. `Domain` no puede depender de Symfony, PSR ni Doctrine
+ORM; `Application` tampoco puede depender del framework. El wiring de Messenger
+se configura en `config/services.php`.
 
 ### Cómo leer esta guía
 
