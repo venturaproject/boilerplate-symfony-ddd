@@ -1,0 +1,63 @@
+# Validation metadata for HTTP input DTOs and legacy application commands.
+# HTTP validation belongs to Infrastructure; commands remain framework-free.
+
+App\Infrastructure\Http\Input\Auth\CreateUserInput:
+    properties:
+        email:
+            - NotBlank: ~
+            - Email: ~
+        firstName:
+            - NotBlank: ~
+        lastName:
+            - NotBlank: ~
+
+App\Infrastructure\Http\Input\Auth\UpdateUserInput:
+    properties:
+        firstName:
+            - NotBlank: ~
+        email:
+            - Email: ~
+
+App\Infrastructure\Http\Input\Auth\UpdateProfileInput:
+    properties:
+        firstName:
+            - NotBlank: ~
+        lastName:
+            - NotBlank: ~
+        preferredLanguage:
+            - Choice: { choices: ['en', 'es'] }
+
+App\Infrastructure\Http\Input\Auth\LoginInput:
+    properties:
+        email:
+            - NotBlank: ~
+        password:
+            - NotBlank: ~
+
+App\Application\Auth\Command\ActivateUserCommand:
+    properties:
+        password:
+            - NotBlank: ~
+            - Length: { min: 8, minMessage: 'Password must be at least 8 characters' }
+
+App\Application\Auth\Command\ResetPasswordCommand:
+    properties:
+        password:
+            - NotBlank: ~
+            - Length: { min: 8, minMessage: 'Password must be at least 8 characters' }
+
+App\Application\Auth\Command\RequestPasswordResetCommand:
+    properties:
+        email:
+            - NotBlank: ~
+            - Email: ~
+
+App\Application\Auth\Command\DisableTotpCommand:
+    properties:
+        password:
+            - NotBlank: ~
+
+App\Application\Auth\Command\ConfirmTotpSetupCommand:
+    properties:
+        code:
+            - NotBlank: ~

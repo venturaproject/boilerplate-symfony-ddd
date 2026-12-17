@@ -1,0 +1,53 @@
+deptrac:
+  paths:
+    - ./src
+  layers:
+    - name: Domain
+      collectors:
+        - type: directory
+          value: src/Domain/.*
+    - name: Application
+      collectors:
+        - type: directory
+          value: src/Application/.*
+    - name: Infrastructure
+      collectors:
+        - type: directory
+          value: src/Infrastructure/.*
+    - name: DoctrineCollections
+      collectors:
+        # Existing aggregate collections are the only permitted Doctrine coupling
+        # in Domain. New persistence dependencies belong in Infrastructure.
+        - type: classLike
+          value: ^Doctrine\\Common\\Collections\\
+    - name: Framework
+      collectors:
+        - type: classLike
+          value: ^Symfony\\
+        - type: classLike
+          value: ^Psr\\
+        - type: classLike
+          value: ^Doctrine\\(?!Common\\Collections\\).*
+    - name: ThirdPartyAdapters
+      collectors:
+        - type: classLike
+          value: ^ApiPlatform\\
+        - type: classLike
+          value: ^Lexik\\
+        - type: classLike
+          value: ^OTPHP\\
+  ruleset:
+    # Domain stays independent from the framework and persistence. The narrowly
+    # scoped collection exception is retained until aggregate collections are
+    # replaced with native domain collections.
+    Domain:
+      - DoctrineCollections
+    # Application is plain PHP: adapters own Symfony, HTTP and Messenger wiring.
+    Application:
+      - Domain
+    Infrastructure:
+      - Application
+      - Domain
+      - DoctrineCollections
+      - Framework
+      - ThirdPartyAdapters

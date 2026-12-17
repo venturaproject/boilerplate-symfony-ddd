@@ -10,8 +10,8 @@
   other work, consult only the relevant documentation.
 - Treat the linked guides as the source of truth; do not duplicate their detailed
   conventions here.
-- Preserve the separation between the root documentation repository and the
-  `backend/` and `frontend/` repositories. Do not mix their commits.
+- Keep this as a single Git repository rooted here. `backend/` and `frontend/`
+  are ordinary project directories, not nested Git repositories or submodules.
 
 Before making backend changes, read:
 

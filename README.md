@@ -41,14 +41,14 @@ adding a new bounded context.
 Requires Docker and `make`.
 
 ```bash
-git clone --recurse-submodules https://github.com/venturaproject/boilerplate-symfony-ddd.git
+git clone https://github.com/venturaproject/boilerplate-symfony-ddd.git
 cd boilerplate-symfony-ddd
+cp .env.example .env
+cp backend/.env.example backend/.env
 make up          # builds + starts postgres, backend, worker, mailpit, frontend, nginx
 ```
 
-The backend and frontend are maintained in separate repositories and included here as
-Git submodules. If you already cloned without `--recurse-submodules`, run
-`git submodule update --init --recursive` from the project root.
+The backend and frontend live in this repository under `backend/` and `frontend/`.
 
 In development, the backend entrypoint installs Composer dependencies, generates a local
 JWT keypair, applies migrations, and seeds the initial data. Once `make ps` shows the

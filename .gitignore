@@ -2,7 +2,16 @@
 .env.*.local
 /.env
 
-# Backend and frontend are independent Git submodules.
+# Local environment files may contain credentials.
+backend/.env
+backend/.env.dev
+backend/.env.local
+backend/.env.*.local
+!backend/.env.example
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+!frontend/.env.example
 
 # Backend
 backend/vendor/

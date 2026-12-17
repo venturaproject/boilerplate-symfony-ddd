@@ -1,0 +1,7 @@
+# Validation of HTTP transport DTOs. Commands stay framework-free in Application.
+App\Infrastructure\Http\Input\Product\CreateProductInput:
+    properties:
+        sku:
+            - NotBlank: ~
+        name:
+            - NotBlank: ~
