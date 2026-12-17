@@ -3,7 +3,7 @@
 # Boilerplate Symfony DDD
 
 A reference boilerplate for building admin/back-office applications with a Symfony 8.1
-(PHP 8.4) DDD/CQRS backend and a React 19 + TypeScript frontend. Meant to be cloned and
+(PHP 8.6) DDD/CQRS backend and a React 19 + TypeScript frontend. Meant to be cloned and
 adapted, not installed as a library — read [ARCHITECTURE.md](docs/ARCHITECTURE.md) before
 adding a new bounded context.
 
@@ -28,7 +28,7 @@ adding a new bounded context.
 
 | Layer    | Tech                                                                        |
 | -------- | --------------------------------------------------------------------------- |
-| Backend  | Symfony 8.1, PHP 8.4, Doctrine ORM, API Platform 5, PostgreSQL 18           |
+| Backend  | Symfony 8.1, PHP 8.6, Doctrine ORM, API Platform 5, PostgreSQL 18           |
 | Auth     | JWT in httpOnly cookies, double-submit CSRF, OAuth2-style client credentials |
 | Async    | Transactional outbox, Symfony Messenger, Supervisor-managed workers        |
 | Email    | Symfony Mailer; Mailpit for local development                               |

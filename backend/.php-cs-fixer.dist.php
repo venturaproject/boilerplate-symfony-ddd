@@ -22,5 +22,6 @@ return (new PhpCsFixer\Config())
         ],
     ])
     ->setRiskyAllowed(true)
+    ->setUnsupportedPhpVersionAllowed(true)
     ->setFinder($finder)
 ;

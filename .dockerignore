@@ -1,16 +1,10 @@
 .git/
 .github/
 .claude/
-# backend/.env is intentionally NOT excluded: it's committed to git with only
-# placeholder values (change_this_in_production_..., see the file itself),
-# never real secrets — those live in .env.local/.env.*.local, which stay
-# gitignored and excluded here. It needs to ship in the prod image because
-# symfony/dotenv requires *a* readable .env to exist at all (throws otherwise,
-# before any app code runs), and some env vars get resolved at container-
-# compile time (see infrastructure/backend/Dockerfile's cache:warmup step).
-# Real deployments override every value that matters via compose.yml's actual
-# process env vars, which always take precedence over .env's placeholders
-# (see Symfony\Component\Dotenv\Dotenv::populate()).
+# Never send local environment files or secrets into a Docker build context.
+.env
+.env.*.local
+backend/.env
 backend/.env.*
 !backend/.env.example
 backend/config/jwt/*.pem

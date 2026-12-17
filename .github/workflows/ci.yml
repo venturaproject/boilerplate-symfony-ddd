@@ -7,11 +7,8 @@ on:
 
 jobs:
   backend:
-    name: Backend (PHP ${{ matrix.php }})
+    name: Backend (PHP 8.6)
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        php: ["8.4"]
     env:
       APP_ENV: test
       DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/boilerplate_ddd_test?serverVersion=18&charset=utf8"
@@ -30,42 +27,90 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
-
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up PHP ${{ matrix.php }}
+      - name: Set up PHP 8.6
         uses: shivammathur/setup-php@v2
         with:
-          php-version: ${{ matrix.php }}
-          extensions: pdo, pdo_pgsql, zip, intl, opcache, apcu
+          php-version: "8.6"
+          extensions: pdo, pdo_pgsql, zip, intl, mbstring
           coverage: none
           tools: composer:v2
 
       - name: Cache Composer packages
         uses: actions/cache@v4
         with:
-          path: vendor
-          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          path: backend/vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('backend/composer.lock') }}
           restore-keys: composer-${{ runner.os }}-
 
       - name: Install dependencies
+        working-directory: backend
         run: composer install --prefer-dist --no-progress --no-interaction
 
       - name: Generate JWT keypair
+        working-directory: backend
         run: php bin/console lexik:jwt:generate-keypair --skip-if-exists
 
       - name: Run migrations
+        working-directory: backend
         run: php bin/console doctrine:migrations:migrate --no-interaction
 
       - name: PHPStan
-        run: vendor/bin/phpstan analyse --no-progress
+        working-directory: backend
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
 
       - name: Deptrac
+        working-directory: backend
         run: vendor/bin/deptrac analyse --config-file=deptrac.yaml --no-progress --report-uncovered
 
       - name: PHP-CS-Fixer (dry run)
+        working-directory: backend
         run: vendor/bin/php-cs-fixer fix --dry-run --diff
 
       - name: PHPUnit
+        working-directory: backend
         run: vendor/bin/phpunit
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.3.4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check
+        working-directory: frontend
+        run: pnpm exec tsc --noEmit
+
+      - name: Lint
+        working-directory: frontend
+        run: pnpm run lint
+
+      - name: Format check
+        working-directory: frontend
+        run: pnpm run format:check
+
+      - name: Test
+        working-directory: frontend
+        run: pnpm test -- --run
+
+      - name: Build
+        working-directory: frontend
+        run: pnpm run build

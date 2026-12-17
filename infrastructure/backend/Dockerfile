@@ -11,19 +11,15 @@ RUN composer install \
     --ignore-platform-reqs
 
 # Stage 2: runtime php-fpm
-# PHP 8.4.28 includes the PHP security fixes released on 2026-11-19.
-# Keep the patch version explicit so rebuilding this image cannot silently use
-# an older vulnerable 8.4 image.
-FROM php:8.4.28-fpm-alpine
+# Pin the PHP 8.6 patch release so rebuilds use a known runtime.
+FROM php:8.6.0-fpm-alpine
 
 RUN apk add --no-cache \
     postgresql-client supervisor \
-    libpq-dev libzip-dev icu-dev \
+    libpq-dev libzip-dev icu-dev oniguruma oniguruma-dev \
     linux-headers $PHPIZE_DEPS \
-    && docker-php-ext-install pdo pdo_pgsql zip intl opcache \
-    && pecl install apcu \
-    && docker-php-ext-enable apcu \
-    && apk del linux-headers $PHPIZE_DEPS
+    && docker-php-ext-install pdo pdo_pgsql zip intl mbstring \
+    && apk del linux-headers $PHPIZE_DEPS oniguruma-dev
 
 COPY infrastructure/backend/opcache-prod.ini /usr/local/etc/php/conf.d/zz-opcache-prod.ini
 
@@ -31,6 +27,8 @@ WORKDIR /app
 
 COPY backend/ .
 COPY --from=vendor /app/vendor ./vendor
+
+RUN cp .env.example .env
 
 RUN composer dump-autoload --no-dev --optimize --classmap-authoritative 2>/dev/null || true
 
