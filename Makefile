@@ -96,10 +96,10 @@ install-frontend: ## Install frontend dependencies from the lockfile
 tsc: ## TypeScript check in the frontend
 	$(DC) exec frontend pnpm exec tsc --noEmit
 
-fmt: ## Apply Prettier (reformats frontend code)
+fmt: ## Apply Oxfmt (reformats frontend code)
 	$(DC) exec frontend pnpm run format
 
-fmt-check: ## Check frontend formatting without modifying files (for CI)
+fmt-check: ## Check frontend formatting with Oxfmt (for CI)
 	$(DC) exec frontend pnpm run format:check
 
 cs-fix: ## Apply PHP-CS-Fixer (reformats code)

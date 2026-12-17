@@ -138,7 +138,7 @@ a repository class or a use-case wrapper.
 
 ## Testing guidance
 
-The frontend uses Vitest, Testing Library, TypeScript and Oxlint. Prefer a test at the
+The frontend uses Vitest, Testing Library, TypeScript, Oxlint and Oxfmt. Prefer a test at the
 smallest useful boundary:
 
 1. Unit-test pure mapping, validation and business functions without rendering React.
@@ -150,10 +150,18 @@ smallest useful boundary:
 4. Keep a small number of integration/route tests for the wiring that could realistically
    break across layers.
 
-Run the existing checks from the project root using `make test-frontend` and `make tsc`;
-`make lint` runs Oxlint. These tools currently validate types, style/lint rules and tests,
-but **there is no automated import-boundary checker for frontend layers**. The target
-dependency rules in this guide are conventions until an architecture linter is added.
+Run the existing checks from the project root:
+
+```bash
+make test-frontend
+make tsc
+make fmt-check
+docker compose -f compose.dev.yml run --rm --no-deps --entrypoint pnpm frontend run lint
+```
+
+These tools validate types, formatting, lint rules and tests, but **there is no automated
+import-boundary checker for frontend layers**. The target dependency rules in this guide
+are conventions until an architecture linter is added.
 
 ## Evolve without a rewrite
 

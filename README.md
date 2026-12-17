@@ -1,3 +1,5 @@
+![Symfony DDD boilerplate](docs/header.png)
+
 # Boilerplate Symfony DDD
 
 A reference boilerplate for building admin/back-office applications with a Symfony 8.1
@@ -5,52 +7,74 @@ A reference boilerplate for building admin/back-office applications with a Symfo
 adapted, not installed as a library — read [ARCHITECTURE.md](docs/ARCHITECTURE.md) before
 adding a new bounded context.
 
+## Contents
+
+- [Stack](#stack)
+- [Getting started](#getting-started)
+  - [Local development URLs](#local-development-urls)
+  - [Common commands](#common-commands)
+- [Testing](#testing)
+- [Architecture at a glance](#architecture-at-a-glance)
+- [Production deployment](#production-deployment)
+- [Transactional outbox](#transactional-outbox)
+- [APIs and authentication](#apis-and-authentication)
+  - [Internal admin API](#internal-admin-api)
+  - [External API](#external-api)
+  - [Product search with HTTP QUERY](#product-search-with-http-query)
+- [Quality checks and dependency audits](#quality-checks-and-dependency-audits)
+- [Documentation and project guides](#documentation-and-project-guides)
+
 ## Stack
 
-| Layer      | Tech                                                                 |
-|------------|-----------------------------------------------------------------------|
-| Backend    | Symfony 8.1, PHP 8.4, Doctrine ORM, API Platform 4, PostgreSQL 16     |
-| Auth       | JWT (LexikJWTAuthenticationBundle) in httpOnly cookies + double-submit CSRF |
-| Async      | Transactional outbox + Symfony Messenger, consumed by Supervisor-managed workers |
-| Email      | Symfony Mailer, Mailpit for local dev                                |
-| Frontend   | React 19, TypeScript, Vite, TanStack Query, shadcn/ui, Tailwind      |
-| Tests      | PHPUnit + `dama/doctrine-test-bundle` (backend), Vitest (frontend)    |
-| Infra      | Docker Compose, nginx (reverse proxy + static SPA serving in prod)   |
+| Layer    | Tech                                                                        |
+| -------- | --------------------------------------------------------------------------- |
+| Backend  | Symfony 8.1, PHP 8.4, Doctrine ORM, API Platform 5, PostgreSQL 18           |
+| Auth     | JWT in httpOnly cookies, double-submit CSRF, OAuth2-style client credentials |
+| Async    | Transactional outbox, Symfony Messenger, Supervisor-managed workers        |
+| Email    | Symfony Mailer; Mailpit for local development                               |
+| Frontend | React 19, TypeScript, Vite, TanStack Query, shadcn/ui, Tailwind             |
+| Tests    | PHPUnit and `dama/doctrine-test-bundle`; Vitest and Testing Library          |
+| Infra    | Docker Compose and nginx (reverse proxy; static SPA in production)           |
 
 ## Getting started
 
 Requires Docker and `make`.
 
 ```bash
-git clone <this-repo>
+git clone https://github.com/venturaproject/boilerplate-symfony-ddd.git
 cd boilerplate-symfony-ddd
 make up          # builds + starts postgres, backend, worker, mailpit, frontend, nginx
 ```
 
 In development, the backend entrypoint installs Composer dependencies, generates a local
-JWT keypair, applies migrations, and seeds the initial data. Once `make ps` shows
-everything healthy:
+JWT keypair, applies migrations, and seeds the initial data. Once `make ps` shows the
+services are healthy:
 
-| URL                          | What                                              |
-|-------------------------------|----------------------------------------------------|
-| http://localhost:8084         | The app (nginx: frontend + `/api` proxy)          |
-| http://localhost:8084/api/v1/docs | API Platform's OpenAPI docs for the external `/api/v1` API |
-| http://localhost:8025         | Mailpit — inspect emails sent by the app          |
-| `admin@admin.com` / `admin123` | Seeded admin login                               |
+### Local development URLs
 
-Common commands (see `make help` for the full list):
+| URL                               | What                                           |
+| --------------------------------- | ---------------------------------------------- |
+| http://localhost:8084             | Application (nginx frontend and `/api` proxy) |
+| http://localhost:8084/api/v1/docs | External API OpenAPI documentation             |
+| http://localhost:8025             | Mailpit email inspection                        |
+| `admin@admin.com` / `admin123`     | Seeded development admin credentials            |
+
+### Common commands
+
+See `make help` for the complete list.
 
 ```bash
-make logs            # tail all services
-make test            # isolated backend suite (Docker + ephemeral PostgreSQL)
-make test-unit       # backend unit tests (no Docker or PostgreSQL required)
-make test-frontend   # frontend Vitest suite
-make phpstan         # static analysis (level 10)
-make deptrac         # architecture dependency boundaries
-make cs-check         # PHP-CS-Fixer, dry-run
-make tsc              # frontend type check
-make console CMD="debug:router"   # any Symfony console command
-make shell-backend    # shell into the backend container
+make logs                         # follow all service logs
+make test                         # complete backend suite in isolated Docker
+make test-unit                    # backend unit tests
+make test-frontend                # frontend Vitest suite
+make phpstan                      # PHPStan (level 10)
+make deptrac                      # backend dependency boundaries
+make cs-check                     # PHP-CS-Fixer, dry-run
+make tsc                          # frontend TypeScript check
+make fmt-check                    # frontend Oxfmt check
+make console CMD="debug:router"   # run a Symfony console command
+make shell-backend                # open a shell in the backend container
 ```
 
 ## Testing
@@ -59,10 +83,10 @@ The backend has two intentionally separate test workflows:
 
 ```bash
 make test-unit        # unit tests: local PHP only, no Docker or PostgreSQL
-make test             # complete suite: Docker, PostgreSQL, migrations, PHPUnit
+make test             # complete suite: Docker, PostgreSQL 18, migrations, PHPUnit
 ```
 
-`make test` uses `compose.test.yml` and starts an isolated PostgreSQL 16 container with
+`make test` uses `compose.test.yml` and starts an isolated PostgreSQL 18 container with
 the `boilerplate_ddd_test` database. It generates a temporary JWT keypair under `/tmp`,
 runs all migrations and PHPUnit, then removes the test containers, network, and volumes
 when the command finishes. It never connects to the development database or uses local
@@ -96,7 +120,7 @@ For the complete layout and conventions, see [ARCHITECTURE.md](docs/ARCHITECTURE
 For the current React frontend structure and the recommended direction for new features,
 see [frontend architecture](docs/FRONTEND_ARCHITECTURE.md).
 
-## Production
+## Production deployment
 
 `compose.yml` (as opposed to `compose.dev.yml`) is the production compose file: it
 builds a real frontend production build served statically by nginx (no Vite dev
@@ -119,14 +143,19 @@ expire after five minutes and failures are retried with exponential backoff. Row
 after processing for traceability. The envelope captures actor, email and client IP, which is
 restored for audit handlers in the worker process.
 
-## Two APIs
+## APIs and authentication
+
+### Internal admin API
 
 - **`/api/*`** — the internal API the React admin frontend talks to. JWT in httpOnly
   cookies, CSRF-protected (see `CsrfProtectionListener`), authorization by role.
+
+### External API
+
 - **`/api/v1/*`** — a separate external API (API Platform) for third-party/machine
   clients, authenticated with OAuth2-style client-credentials tokens (not the same JWTs
   as the frontend) and authorized by scope. Manage clients from the frontend's
-  Usuarios → Clientes API externa tab, or `POST /api/admin/api-clients`.
+  Users → External API Clients tab, or `POST /api/admin/api-clients`.
 
 ### Product search with HTTP QUERY
 
@@ -155,11 +184,32 @@ Accepted criteria are `search`, `stockLevel` (`in_stock`, `low_stock`, `out_of_s
 `priceMax`, `page`, and `itemsPerPage` (maximum 100). Invalid criteria return the API
 Platform 5 validation response with HTTP 422.
 
-## Where to go next
+## Quality checks and dependency audits
+
+Run the relevant checks from the project root. Frontend and backend checks run in Docker,
+consistent with the development environment:
+
+```bash
+make test
+make test-frontend
+make phpstan
+make deptrac
+make cs-check
+make tsc
+make fmt-check
+docker compose -f compose.dev.yml exec -T frontend pnpm run lint
+docker compose -f compose.dev.yml exec -T backend composer audit
+docker compose -f compose.dev.yml exec -T frontend pnpm audit
+```
+
+Rerun dependency audits after changing dependencies; a previously clean audit does not
+guarantee that no new advisories have been published.
+
+## Documentation and project guides
 
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md) — the DDD/CQRS layout, how a request flows through
   the layers, and how to add a new bounded context.
-- [ARQUITECTURA_SOLID_Y_DTOS.md](docs/ARQUITECTURA_SOLID_Y_DTOS.md) — practical SOLID,
+- [SOLID_AND_DTOS.md](docs/SOLID_AND_DTOS.md) — practical SOLID,
   DTO, port, and dependency-boundary guidance for this codebase.
 - [FRONTEND_ARCHITECTURE.md](docs/FRONTEND_ARCHITECTURE.md) — current React structure,
   existing adapter boundaries, and guidance for future features.
