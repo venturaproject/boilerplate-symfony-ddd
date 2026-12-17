@@ -2,9 +2,7 @@
 .env.*.local
 /.env
 
-# Backend and frontend are maintained as independent Git repositories.
-/backend/
-/frontend/
+# Backend and frontend are independent Git submodules.
 
 # Backend
 backend/vendor/
