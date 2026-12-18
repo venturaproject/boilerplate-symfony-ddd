@@ -1,5 +1,6 @@
 services:
   postgres:
+    restart: "no"
     image: postgres:18-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
@@ -19,6 +20,7 @@ services:
       retries: 10
 
   backend:
+    restart: "no"
     build:
       context: .
       dockerfile: infrastructure/backend/Dockerfile.dev
@@ -60,6 +62,7 @@ services:
       start_period: 30s
 
   worker:
+    restart: "no"
     build:
       context: .
       dockerfile: infrastructure/backend/Dockerfile.dev
@@ -73,6 +76,7 @@ services:
         condition: service_started
 
   mailpit:
+    restart: "no"
     image: axllent/mailpit:latest
     ports:
       # Web UI to inspect emails sent by the app/worker during local dev — the
@@ -80,6 +84,7 @@ services:
       - "${MAILPIT_UI_PORT:-8025}:8025"
 
   frontend:
+    restart: "no"
     build:
       context: ./frontend
       dockerfile: ../infrastructure/frontend/Dockerfile.dev
@@ -96,6 +101,7 @@ services:
       - backend
 
   nginx:
+    restart: "no"
     build:
       context: ./infrastructure/nginx
       dockerfile: Dockerfile.dev

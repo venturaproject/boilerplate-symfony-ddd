@@ -2,6 +2,7 @@
 services:
 ###> doctrine/doctrine-bundle ###
   database:
+    restart: "no"
     image: postgres:${POSTGRES_VERSION:-16}-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-app}

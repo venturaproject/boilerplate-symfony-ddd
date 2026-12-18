@@ -1,5 +1,6 @@
 services:
   postgres:
+    restart: "no"
     image: postgres:18-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
@@ -16,6 +17,7 @@ services:
       retries: 10
 
   backend:
+    restart: "no"
     build:
       context: .
       dockerfile: infrastructure/backend/Dockerfile
@@ -66,6 +68,7 @@ services:
       start_period: 30s
 
   worker:
+    restart: "no"
     build:
       context: .
       dockerfile: infrastructure/backend/Dockerfile
@@ -82,6 +85,7 @@ services:
   # infrastructure/nginx/Dockerfile) and served directly by nginx — no Vite
   # dev server / HMR websocket / `unsafe-eval` needed at runtime.
   nginx:
+    restart: "no"
     build:
       context: .
       dockerfile: infrastructure/nginx/Dockerfile
